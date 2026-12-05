@@ -20,8 +20,6 @@ docker-compose up -d --build
 docker-compose ps
 ```
 
-Відкрий [localhost](http://localhost/), створи нотатку й онови сторінку. Потім виконай `docker compose down` і `docker compose up -d`. Нотатка має залишитися.
-
 Перевірити запис безпосередньо в PostgreSQL можна з типовими локальними налаштуваннями:
 
 ```powershell
