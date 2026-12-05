@@ -67,6 +67,10 @@ fi
 
 if ! docker --version >/dev/null 2>&1; then
     install_packages docker.io
+    if ! docker --version >/dev/null 2>&1; then
+        # Debian can package the client separately as a recommendation.
+        install_packages docker-cli
+    fi
 fi
 
 if ! has_compose; then
