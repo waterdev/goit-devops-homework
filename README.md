@@ -25,5 +25,3 @@ docker-compose ps
 ```powershell
 docker compose exec -T db psql -U notes -d notes -c 'SELECT id, text FROM notes_note;'
 ```
-
-Типові пароль і ключ Django призначені для локальної вправи. Для своїх значень можна задати `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` і `DJANGO_SECRET_KEY` через файл `.env`, який ігнорується Git. Задай параметри PostgreSQL перед першим запуском, коли том бази ще порожній.
