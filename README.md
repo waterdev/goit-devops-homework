@@ -1,2 +1,3 @@
-# goit-devops-homework
-Homework for the GoIT DevOps CI/CD course.
+# GoIT DevOps Homework
+
+[ДЗ7. Django в EKS і Helm](lesson-7/README.md)

@@ -1,0 +1,13 @@
+{{- $host := .Values.config.POSTGRES_HOST }}
+{{- if .Values.postgres.enabled }}
+{{- $host = default (printf "%s-postgres" .Release.Name) $host }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  POSTGRES_HOST: {{ required "config.POSTGRES_HOST is required when postgres.enabled=false" $host | quote }}
+  {{- range $key, $value := omit .Values.config "POSTGRES_HOST" }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}

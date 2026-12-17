@@ -1,0 +1,12 @@
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*.backend.hcl
+*.kubeconfig
+.env
+lab.values.json
+__pycache__/
+*.py[cod]
