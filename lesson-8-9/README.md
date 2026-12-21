@@ -90,3 +90,23 @@ terraform destroy
 ```
 
 Обидві конфігурації використовують окремі ключі S3. Якщо потрібно видалити сам спільний backend, спочатку перенесіть усі потрібні state-файли й окремо видаліть bootstrap.
+## 6. Результат інтеграційного тесту
+
+Перевірено в реальному AWS EKS у eu-north-1. Terraform створив 38 ресурсів інфраструктури та 8 ресурсів CI/CD-платформи.
+
+| Перевірка | Результат |
+| --- | --- |
+| Jenkins, job django-ci, build №1 | SUCCESS |
+| Kaniko → Amazon ECR | Образ опубліковано |
+| Jenkins → GitOps main | values.yaml оновлено комітом 18f279a |
+| Argo CD | Synced, Healthy, автоматично |
+| Django | 2/2 репліки Ready |
+| Service, /readyz/ | HTTP 200, ok |
+
+- [Коміт застосунку](https://github.com/waterdev/goit-devops-homework/commit/88781ac7533d62104320b11807ad8f71429e9fd5)
+- [Коміт Jenkins у GitOps-репозиторії](https://github.com/waterdev/goit-devops-gitops/commit/18f279a9e40fac3ee006cb4c944b5e527c6880fd)
+- ECR image tag: `88781ac7533d62104320b11807ad8f71429e9fd5`
+- ECR image digest: `sha256:a5efd6d2c930439767d5796465ea1d274962e6d3173bb9da433789c23dab00e5`
+
+Усі етапи pipeline виконані Jenkins, Argo CD знайшов новий коміт main та самостійно розгорнув застосунок. HTTP-запит виконано через Kubernetes Service після завершення rollout.
+Після тесту Terraform видалив усі 8 ресурсів платформи та 38 ресурсів інфраструктури. Через AWS CLI перевірено відсутність EKS, ECR, VPC, NAT Gateway, Elastic IP, EC2 та EBS цього завдання. Спільний S3 backend ДЗ5 має увімкнене версіонування, таблиця DynamoDB активна.
