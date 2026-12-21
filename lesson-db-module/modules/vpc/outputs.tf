@@ -15,5 +15,5 @@ output "private_subnet_ids" {
 
 output "nat_gateway_id" {
   description = "Ідентифікатор NAT Gateway для приватних підмереж."
-  value       = aws_nat_gateway.this.id
+  value       = try(aws_nat_gateway.this[0].id, null)
 }

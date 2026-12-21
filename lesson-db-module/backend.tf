@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    key     = "lesson-8-9/terraform.tfstate"
+    key     = "lesson-db-module/terraform.tfstate"
     encrypt = true
   }
 }

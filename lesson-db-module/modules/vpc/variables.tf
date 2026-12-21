@@ -37,3 +37,9 @@ variable "vpc_name" {
   description = "Назва VPC та префікс імен її ресурсів."
   type        = string
 }
+
+variable "enable_nat_gateway" {
+  description = "Створити NAT Gateway для застосунків із приватними підмережами."
+  type        = bool
+  default     = true
+}

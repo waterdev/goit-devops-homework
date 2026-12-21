@@ -40,13 +40,15 @@ resource "aws_internet_gateway" "this" {
 }
 
 resource "aws_eip" "nat" {
+  count  = var.enable_nat_gateway ? 1 : 0
   domain = "vpc"
   tags   = { Name = "${var.vpc_name}-nat-ip" }
 }
 
 resource "aws_nat_gateway" "this" {
+  count             = var.enable_nat_gateway ? 1 : 0
   connectivity_type = "public"
-  allocation_id     = aws_eip.nat.id
+  allocation_id     = aws_eip.nat[0].id
   subnet_id         = aws_subnet.public[var.public_subnets[0]].id
 
   depends_on = [aws_internet_gateway.this]

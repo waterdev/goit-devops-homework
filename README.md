@@ -1,3 +1,3 @@
-# GoIT DevOps Homework
+# GoIT DevOps — RDS/Aurora
 
-[ДЗ8–9. Jenkins and Argo CD](lesson-8-9/README.md)
+[Документація і Terraform-код ДЗ lesson-db-module](lesson-db-module/README.md).
