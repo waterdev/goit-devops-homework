@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lesson-9-apps
+description: Argo CD Application for Django
+version: 0.1.0

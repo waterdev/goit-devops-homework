@@ -1,0 +1,3 @@
+repoURL: https://github.com/waterdev/goit-devops-gitops.git
+targetRevision: main
+path: charts/django-app
