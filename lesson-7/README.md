@@ -22,13 +22,13 @@ flowchart LR
 | `backend.tf`, `bootstrap/` | Зберігають стан ДЗ7 в окремому ключі S3. Bootstrap потрібен лише для нового бекенду. |
 | `modules/vpc/` | Відтворює CIDR, публічні й приватні підмережі, маршрути та NAT Gateway з ДЗ5. |
 | `modules/ecr/` | Створює приватний реєстр із незмінними тегами образів. |
-| `modules/eks/` | Створює EKS, керовану групу з одним вузлом у приватних підмережах та Metrics Server. |
+| `modules/eks/` | Створює EKS, керовану групу з одним вузлом c7i-flex.large у приватних підмережах та Metrics Server. |
 | `app/` | Містить Django Notes із теми 4 і Dockerfile. |
 | `charts/django-app/` | Містить Chart.yaml, values.yaml та шаблони Deployment, Service, ConfigMap, HPA і навчальної PostgreSQL. |
 
 ## 1. Підготувати AWS і запустити Terraform
 
-Потрібні Terraform 1.14.x, AWS CLI v2, Docker, Helm і kubectl сумісної з кластером версії. Команди нижче для PowerShell 7. Запускайте їх з кореня репозиторію. EKS, EC2, NAT Gateway, ECR та балансувальник можуть створювати витрати.
+Потрібні Terraform 1.14.x, AWS CLI v2 (версія 2.32.0 або новіша для входу через aws login), Docker, Helm і kubectl сумісної з кластером версії. Команди нижче для PowerShell 7. Запускайте їх з кореня репозиторію. EKS, EC2, NAT Gateway, ECR та балансувальник можуть створювати витрати.
 
 Якщо VPC з ДЗ5 іще існує, передайте її `vpc_id`, `public_subnet_ids` і `private_subnet_ids` через `existing_network` у локальному файлі `*.auto.tfvars`. Підмережі для EKS мають бути щонайменше у двох різних зонах доступності. Якщо VPC видалили після ДЗ5, залиште значення за замовчуванням. Terraform відтворить її топологію в стані ДЗ7.
 
@@ -56,15 +56,15 @@ terraform apply lesson-7.tfplan
 ```powershell
 $repository = terraform output -raw ecr_repository_url
 $registry = ($repository -split '/')[0]
-$tag = git rev-parse --short HEAD
+$tag = "lesson-7-$(git rev-parse --short HEAD)-amd64"
 $image = "${repository}:$tag"
 aws ecr get-login-password --region $env:AWS_REGION | docker login --username AWS --password-stdin $registry
-docker build --platform linux/amd64 -t $image ./app
+docker build --platform linux/amd64 --provenance=false --sbom=false -t $image ./app
 docker push $image
 aws ecr describe-images --repository-name lesson-7-django --image-ids "imageTag=$tag"
 ```
 
-Для нового образу використовуйте новий тег. Теги в ECR незмінні. Після завантаження можна завершити локальну сесію реєстру командою `docker logout $registry`.
+Для нового образу використовуйте новий тег. Теги в ECR незмінні. Команда збирає окремий linux/amd64-образ без додаткових OCI-атестатів для сумісного push із Docker Desktop до цього ECR. Після завантаження можна завершити локальну сесію реєстру командою `docker logout $registry`.
 
 ## 3. Розгорнути Helm-чарт
 
@@ -145,6 +145,17 @@ terraform apply lesson-7-destroy.tfplan
 - Чарт пройшов `helm lint` і розгорнувся в Kubernetes 1.34.3 через kind на Docker Desktop. Для локальної перевірки Service мав тип `ClusterIP`.
 - Шляхи `/`, `/healthz/` і `/readyz/` повернули HTTP 200. Запис, створений одним Django-подом, прочитав другий через спільну PostgreSQL.
 - При цілі 70% CPU HPA збільшив число подів з 2 до 6. Пік під навантаженням становив 255% від запиту CPU. Після завершення тесту залишилося 2 поди.
+
+## Результати перевірки в AWS
+
+21 грудня 2026 року проєкт також перевірено на реальному EKS у регіоні eu-north-1:
+
+- EKS 1.35: один керований вузол c7i-flex.large (2 vCPU, 4 GiB RAM), статус Ready. Цей тип підтримується у Free Tier акаунті та пропонується у трьох зонах доступності Stockholm.
+- ECR: приватний репозиторій lesson-7-django, тег lesson-7-c17b406-amd64, digest sha256:3378186068e4562f2b3878fe038a6cf0bd4731c7755b08f6fb3286e425423759.
+- Helm: реліз notes у стані deployed, Deployment 2/2, Service типу LoadBalancer, ConfigMap з п’ятьма налаштуваннями.
+- Публічний AWS Network Load Balancer мав схему internet-facing та DNS, який резолвився в публічну IPv4-адресу. Запити до / та /readyz/ повернули HTTP 200.
+- PostgreSQL прийняла запис із першого Django-пода, а другий под прочитав цю саму нотатку. Міграцію notes 0001_initial застосовано.
+- Metrics Server надавав CPU-метрики. HPA з ціллю 70% збільшив кількість Django-подів з 2 до 6 при піковому значенні 249%, після завершення навантаження знову залишилося 2 поди.
 
 ## Джерела
 
